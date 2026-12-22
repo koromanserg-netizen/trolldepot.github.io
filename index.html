@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Троллейбусное депо</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{
   --bg:#111;--panel:#1c1c1c;--card:#222;--text:#f0f0f0;--muted:#9a9a9a;--border:#333;
@@ -25,9 +23,11 @@ header.green{background:var(--accent-green);}
 .header-right{text-align:right;font-size:12px;line-height:1.3;}
 .header-right .money{font-weight:700;font-size:15px;}
 .theme-btn{position:absolute;top:8px;right:8px;background:transparent;border:none;color:inherit;font-size:16px;cursor:pointer;opacity:.7;}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;}
+#topGrid{display:none;}
+.grid{grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;}
 .pill{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:10px 6px;text-align:center;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;}
 .pill .emoji{font-size:18px;}
+.pill .lbl{font-weight:700;}
 .pill.active{background:var(--accent-red);color:#fff;border-color:var(--accent-red);}
 .section{display:none;padding:0 10px 20px;}
 .section.active{display:block;}
@@ -80,7 +80,6 @@ nav.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border
 nav.bottom button{flex:1;background:none;border:none;color:var(--muted);padding:6px 2px 8px;font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
 nav.bottom button .ico{font-size:18px;}
 nav.bottom button.active{color:var(--text);font-weight:700;}
-#map{height:55vh;border-radius:14px;margin-top:10px;z-index:1;}
 .filters-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
 .filters-grid label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px;}
 .filters-grid select,.filters-grid input{width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;}
@@ -108,7 +107,7 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
     <div class="header-preview">🚎</div>
     <div>
       <div class="header-title">Троллейбусное депо</div>
-      <div class="header-sub">Вологда · 1 машина</div>
+      <div class="header-sub">Вологда · 1 троллейбус</div>
     </div>
   </div>
   <div class="header-right">
@@ -118,24 +117,22 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
   <button class="theme-btn" onclick="cycleTheme()">🌓</button>
 </header>
 
-<div class="grid" id="grid">
-  <div class="pill" data-section="fleet"><span class="emoji">🚎</span>Машины</div>
-  <div class="pill" data-section="orders"><span class="emoji">📋</span>Мои наряды</div>
-  <div class="pill" data-section="schedule"><span class="emoji">📅</span>График</div>
-  <div class="pill" data-section="park"><span class="emoji">🏠</span>Мой парк</div>
-  <div class="pill" data-section="routes"><span class="emoji">📍</span>Маршруты</div>
-  <div class="pill" data-section="drivers"><span class="emoji">🧑‍✈️</span>Водители</div>
-  <div class="pill" data-section="reserve"><span class="emoji">🔄</span>Резерв</div>
-  <div class="pill active" data-section="factories"><span class="emoji">🏭</span>Заводы</div>
-  <div class="pill" data-section="shop"><span class="emoji">🛒</span>Магазин</div>
-  <div class="pill" data-section="area"><span class="emoji">🏗️</span>Площадка</div>
-  <div class="pill" data-section="rules"><span class="emoji">📘</span>Правила</div>
-  <div class="pill" data-section="automation"><span class="emoji">🤖</span>Автоматизация</div>
+<div class="grid" id="topGrid">
+  <div class="pill" data-section="fleet"><span class="emoji">🚎</span><span class="lbl">Машины</span></div>
+  <div class="pill" data-section="schedule"><span class="emoji">📅</span><span class="lbl">График</span></div>
+  <div class="pill" data-section="park"><span class="emoji">🏠</span><span class="lbl">Мой парк</span></div>
+  <div class="pill" data-section="drivers"><span class="emoji">🧑‍✈️</span><span class="lbl">Водители</span></div>
+  <div class="pill" data-section="routes"><span class="emoji">📍</span><span class="lbl">Маршруты</span></div>
+  <div class="pill" data-section="contracts"><span class="emoji">📄</span><span class="lbl">Договоры</span></div>
+  <div class="pill" data-section="factories"><span class="emoji">🏭</span><span class="lbl">Заводы</span></div>
+  <div class="pill" data-section="shop"><span class="emoji">🛒</span><span class="lbl">Магазин</span></div>
+  <div class="pill" data-section="area"><span class="emoji">🏗️</span><span class="lbl">Площадка</span></div>
+  <div class="pill" data-section="rules"><span class="emoji">📘</span><span class="lbl">Правила</span></div>
 </div>
 
 <main>
-<!-- ФАБРИКИ -->
-<section id="factories" class="section active">
+<!-- ЗАВОДЫ -->
+<section id="factories" class="section">
   <h2>🏭 Транс-Альфа (ВМЗ)</h2>
   <div class="card vehicle-row"><div class="vehicle-preview">🚎</div><div class="vehicle-info"><div class="name">ВМЗ-5298.01 «Авангард»</div><div class="status">Открыта лицензия</div><span class="badge">открыта</span></div></div>
   <div class="card vehicle-row locked"><div class="vehicle-preview">🔋</div><div class="vehicle-info"><div class="name">ВМЗ-5298.01 с автономным ходом</div><div class="status">Нужна лицензия</div><span class="badge lock">закрыта</span></div></div>
@@ -143,46 +140,125 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
   <div class="card vehicle-row locked"><div class="vehicle-preview">🔋</div><div class="vehicle-info"><div class="name">Сириус / Орион (электробусы)</div><div class="status">Нереалистично</div><span class="badge lock">закрыта</span></div></div>
 </section>
 
-<!-- МАШИНЫ -->
+<!-- ТРОЛЛЕЙБУСЫ -->
 <section id="fleet" class="section">
-  <h2>Машины</h2>
+  <h2>Ваши троллейбусы</h2>
   <div class="card vehicle-row" onclick="openVehicleModal()">
     <div class="vehicle-preview">🚎</div>
     <div class="vehicle-info">
-      <div class="name">ВМЗ-5298.01 №001 (б/у СПб)</div>
-      <div class="status">Стоит в канаве</div>
+      <div class="name">ВМЗ-5298.01 (2012) №801</div>
+      <div class="status">В депо</div>
       <div class="bar"><i style="width:70%"></i></div>
-      <span class="badge">Без автономного хода</span>
+      <span class="badge">Запланирован наряд</span>
     </div>
   </div>
 </section>
 
-<!-- НАРЯДЫ -->
+<!-- МОИ НАРЯДЫ -->
 <section id="orders" class="section">
   <h2>Мои наряды</h2>
   <div class="tabs"><button class="active">Сегодняшние (0)</button><button>Будущие (0)</button><button>Прошлые</button><button>Статистика</button></div>
-  <div class="card"><div class="status">Нарядов пока нет. Маршрут 4 в ожидании.</div></div>
+  <div class="card"><div class="status"><b>Графиков пока нет. Расписание составляется.</b></div></div>
 </section>
 
 <!-- ГРАФИК -->
 <section id="schedule" class="section">
   <h2>График</h2>
   <div class="tabs"><button class="active">Пассажирские</button><button>Водители</button><button>Канавы</button></div>
-  <div class="card"><div class="status">Лента времени (заглушка): канава свободна.</div></div>
+  <div class="card"><div class="status">Раздел находится в разработке</div></div>
 </section>
 
 <!-- МОЙ ПАРК -->
 <section id="park" class="section">
   <h2>Мой парк</h2>
-  <div class="card"><div class="name">Депо</div><div class="status">Улица: 1 / 11 · Канава: 1 / 3</div></div>
-  <div class="card"><div class="name">ПАТП №1 (ул. Мудрова)</div><div class="status">Улица: 0 · Крытая стоянка: 0</div></div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Место стоянки (1)</b></div>
+    <div class="status" style="margin-bottom:6px;"><b>Улица (1/11)</b></div>
+    <div class="status">12 м · занято 12 м · бесплатно</div>
+    <div class="bar" style="margin:8px 0;"><i style="width:100%"></i></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+      <span style="font-size:20px;">🚎</span> <b>№801</b>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Канавы (1/1)</b></div>
+    <div class="status" style="margin-top:6px;">1 Свободна</div>
+  </div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Мест отстоя: 2</b></div>
+    <div class="status" style="margin-bottom:10px;">Машины стоят на улице и канаве друг за другом (между ними 1 м): ВМЗ 12 м, служебный 9 м. Первое место бесплатное, каждое следующее — аренда за метры, и чем больше путей, тем дороже.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn-red" style="text-align:left;">Арендовать 6 м · 65 ₽/сутки</button>
+      <button class="btn-red" style="text-align:left;">Арендовать 12 м · 104 ₽/сутки</button>
+      <button class="btn-red" style="text-align:left;">Арендовать 30 м · 155 ₽/сутки</button>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Ремонтные канавы: 1</b></div>
+    <div class="status" style="margin-bottom:10px;">На одной канаве одновременно идёт одна работа: техобслуживание, ремонт узла или капремонт. Изоленту можно мотать без канавы. Первая канава бесплатная, следующая 90 ₽/сутки.</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-red" style="flex:1;">Арендовать канаву</button>
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Освободить</button>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Место в других парках — 55 ₽/сутки</b></div>
+    <div class="status" style="margin-bottom:10px;">Служебные машины стоят в ПАТП-1: аренда там дешевая, и ночной осмотр можно начать только оттуда. Троллейбусы можно держать не только у себя: арендуйте место в другом парке и перегоните туда машину из её карточки («Перегнать»). Наряды она берёт уже оттуда — нулевые рейсы короче. Бесплатного пути там нет, аренда в 1.5 раза дороже вашей следующей, не больше 10 мест в одном парке. Канав в чужом парке нет: на ремонт троллейбус едет домой сам, а если не может — с помощью тягача.</div>
+    <div style="font-size:13px;margin-bottom:6px;"><b>📍 ПАТП-1 — 55 ₽/сутки</b></div>
+    <div class="status" style="margin-bottom:8px;">Здесь ваших мест пока нет</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button class="btn-red">+12 м · 40 ₽/сутки</button>
+      <button class="btn-red">+24 м · 64 ₽/сутки</button>
+      <button class="btn-red">+60 м · 95 ₽/сутки</button>
+    </div>
+    <div class="status" style="margin-top:10px;"><b>Аренда сейчас: 0 ₽/сутки, списывается вместе с содержанием парка.</b></div>
+  </div>
+
+  <div class="card" style="cursor:default;">
+    <div class="name"><b>Переезд в другой парк</b></div>
+    <div class="status" style="margin-bottom:10px;">Троллейбусы едут в новый парк своим ходом (если могут), по одному каждые 2 мин. Цена: за каждый троллейбус путь по улицам × 6 ₽/км (как нулевой рейс) + 300 ₽ за перегон, и сверху сбор 1 000 ₽ за переезд. Пути и канавы переезжают вместе с вами. Переехать можно только в случае, если все троллейбусы свободны на время своего перегона. Машины, которые стоят на арендованных местах в других парках, остаются там.</div>
+    <div class="status" style="margin-bottom:10px;"><b>❗ После переезда нулевые рейсы и пробег считаются от нового парка: у всех будущих нарядов и ставок изменятся расходы, время выезда и возвращения в парк. Свой маршрут окажется в одном месте, чужой — в другом.</b></div>
+    <div class="status" style="margin-bottom:12px;">🏡 <b>Скидка парка</b>: из дальнего парка до выгодных нарядов дольше и дороже ехать нулевыми рейсами, поэтому жить там дешевле — на содержание машин, ремонт, ТО и капремонт, аренду мест и канав. На наряды, ставки, нулевые рейсы, покупку троллейбусов и оформление скидка не действует. <b>Чем дальше парк — тем больше скидка.</b></div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;">
+      <div class="name"><b>ПАТП №1 — 🏡 Окраина −35%</b></div>
+      <div class="status">жить дешевле на 35%: содержание, ремонт, ТО, аренда мест и канав</div>
+      <div class="status">7.8 км, ~40 мин. в пути</div>
+      <div class="status">5 × 426 ₽ + 1 000 ₽ сбор = 2 278 ₽</div>
+      <button disabled style="margin-top:10px;background:#4a4a4a;border:none;color:#aaa;padding:10px 18px;border-radius:10px;font-size:13px;">Недоступно</button>
+    </div>
+  </div>
 </section>
 
 <!-- МАРШРУТЫ -->
 <section id="routes" class="section">
   <h2>Маршруты</h2>
-  <div class="card vehicle-row"><div class="vehicle-preview">4</div><div class="vehicle-info"><div class="name">Маршрут 4</div><div class="status">Доступен сразу</div><span class="badge">Работает</span></div></div>
-  <div class="card vehicle-row locked"><div class="vehicle-preview">1</div><div class="vehicle-info"><div class="name">Маршрут 1</div><div class="status">Нужны договор, автономник и обкатка</div><span class="badge lock">Закрыт</span></div></div>
+  <div class="detail-row" style="margin-bottom:12px;">
+    Наряды своего маршрута доступны сразу. Чтобы брать наряды другого маршрута, его нужно один раз проехать без пассажиров — после этого он открыт для всех ваших водителей.
+  </div>
+
+  <h3 style="font-size:16px;margin:12px 0 6px;">Мои маршруты</h3>
+
+  <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Обкатанные (1)</div>
+  <div class="card">
+    <div class="name"><b>Маршрут 4</b></div>
+    <div class="status">Ваш основной маршрут</div>
+  </div>
+
+  <div style="font-size:12px;color:var(--muted);margin:12px 0 6px;">Не обкатаны</div>
+  <div class="card locked">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div class="name"><b>Маршрут 1</b></div>
+        <div class="status">Нужен договор с администрацией и троллейбус с функцией автономного хода</div>
+      </div>
+      <button onclick="tryObkat()" style="background:#4a4a4a;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;cursor:pointer;white-space:nowrap;">Недоступно</button>
+    </div>
+  </div>
 </section>
 
 <!-- ВОДИТЕЛИ -->
@@ -192,40 +268,141 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
   <div class="card vehicle-row"><div class="vehicle-preview">🧑</div><div class="vehicle-info"><div class="name">Вы сами</div><div class="status">Бесплатно, всегда с вами</div></div></div>
 </section>
 
-<!-- РЕЗЕРВ -->
-<section id="reserve" class="section">
-  <h2>Резерв</h2>
-  <div class="card"><div class="name">Авторезерв</div><div class="status">Переключатели для машин: Нет / Авто / Только резерв</div></div>
+<!-- ДОГОВОРЫ -->
+<section id="contracts" class="section">
+  <h2>Договоры</h2>
+  <div class="card" style="cursor:default;">
+    <div class="name" style="font-weight:700;font-size:15px;color:var(--text);">Администрация города Вологда</div>
+    <div class="status">Конкурс на право получения свидетельства об осуществлении перевозок по маршруту №1 ВПЗ — Вокзал</div>
+    <button disabled style="margin-top:10px;width:100%;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Недоступно</button>
+  </div>
 </section>
 
 <!-- МАГАЗИН -->
 <section id="shop" class="section">
-  <h2>Магазин (Транс-Альфа)</h2>
-  <div class="card vehicle-row"><div class="vehicle-preview">🚎</div><div class="vehicle-info"><div class="name">ВМЗ-5298.01 «Авангард»</div><div class="status">Очередь: 0 · Цена по запросу</div></div></div>
+  <h2>Магазин</h2>
+  <div class="detail-row" style="margin-bottom:12px;">
+    Новые троллейбусы прямо с завода. Деньги списываются при заказе. Троллейбус приходит заказчику, когда его построят. Цена не зависит от того, сколько троллейбусов у вас уже есть.
+  </div>
+
+  <div style="margin-bottom:12px;display:flex;gap:8px;">
+    <button id="btn-shop-vmz" onclick="shopTab('vmz')" style="background:var(--accent-red);border:none;color:#fff;padding:8px 16px;border-radius:14px;font-size:13px;cursor:pointer;">ВМЗ</button>
+    <button id="btn-shop-service" onclick="shopTab('service')" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:14px;font-size:13px;cursor:pointer;">Служебные</button>
+  </div>
+
+  <div id="shop-vmz">
+    <div class="card" style="cursor:default;">
+      <div class="name"><b>🏭 Торговый дом «Транс-Альфа»</b></div>
+      <div class="status"><b>в очереди 0, новый заказ будет готов завтра в 12:00, 3 ч на троллейбус</b></div>
+    </div>
+
+    <div class="card vehicle-row" style="cursor:default;">
+      <div class="vehicle-preview">🚎</div>
+      <div class="vehicle-info">
+        <div class="name">ВМЗ 5298.01 (у вас есть 1)</div>
+        <div class="status">с уровня 0</div>
+        <div class="status">вместимость 1, длина 12 м, низкопольный, электричество ×1, ремонт ×1</div>
+        <div class="status" style="color:#ff8a8a;margin-top:6px;">временно недоступно</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Заказать</button>
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">На площадке нет</button>
+    </div>
+  </div>
+
+  <div id="shop-service" style="display:none;">
+    <div class="card" style="cursor:default;">
+      <div class="name"><b>Служебная техника</b></div>
+      <div class="status"><b>Вышки контактной сети и буксир живут в ПАТП. Можно держать несколько одной модели: за ночь одна вышка объезжает 1–2 маршрута, порядок вы задаёте сами в её карточке.</b></div>
+    </div>
+
+    <div class="card vehicle-row" style="cursor:default;">
+      <div class="vehicle-preview">🚛</div>
+      <div class="vehicle-info">
+        <div class="name">Буксир ЗиЛ-131</div>
+        <div class="status">Выезжает на поломки: ближайший свободный буксир тащит троллейбус в депо, владельцу платят 150 ₽ + 10 ₽/км (минус топливо и зарплата на выезд). Свои поломки — бесплатно.</div>
+        <div class="status" style="color:#ff8a8a;margin-top:6px;">временно недоступно</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Заказать</button>
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">На площадке нет</button>
+    </div>
+
+    <div class="card vehicle-row" style="cursor:default;">
+      <div class="vehicle-preview">🚛</div>
+      <div class="vehicle-info">
+        <div class="name">Буксир КамАЗ</div>
+        <div class="status">Выезжает на поломки: ближайший свободный буксир тащит троллейбус в депо, владельцу платят 150 ₽ + 10 ₽/км (минус топливо и зарплата на выезд). Свои поломки — бесплатно.</div>
+        <div class="status" style="color:#ff8a8a;margin-top:6px;">временно недоступно</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Заказать</button>
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">На площадке нет</button>
+    </div>
+
+    <div class="card vehicle-row" style="cursor:default;">
+      <div class="vehicle-preview">🚡</div>
+      <div class="vehicle-info">
+        <div class="name">Вышка КС 6830АМ (МАЗ)</div>
+        <div class="status">Выезжает на осмотр состояния сети в любую ночь: на этом маршруте выручка +12% в течение 3 дней и токоприёмники изнашиваются на 30% медленнее.</div>
+        <div class="status" style="color:#ff8a8a;margin-top:6px;">временно недоступно</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">Заказать</button>
+      <button disabled style="flex:1;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">На площадке нет</button>
+    </div>
+
+    <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px;">
+      <div class="name" style="margin-bottom:4px;"><b>Больше не выпускаются</b></div>
+      <div class="status" style="margin-bottom:10px;"><b>Старые служебные машины уже не строят. Купить их можно только у других игроков.</b></div>
+
+      <div class="card vehicle-row" style="cursor:default;">
+        <div class="vehicle-preview">🚎</div>
+        <div class="vehicle-info">
+          <div class="name">КТГ-1</div>
+          <div class="status">Снят с производства</div>
+        </div>
+      </div>
+
+      <button disabled style="width:100%;background:#4a4a4a;border:none;color:#aaa;padding:10px;border-radius:10px;font-size:13px;">На площадке нет</button>
+    </div>
+  </div>
 </section>
 
 <!-- ПЛОЩАДКА -->
 <section id="area" class="section">
   <h2>Площадка</h2>
-  <div class="card"><div class="name">Объявления игроков</div><div class="status">Пока пусто. Проверки, подписки, номера — позже.</div></div>
+  <div class="card"><div class="name"><b>Объявления игроков</b></div><div class="status">Пока пусто. Проверки, подписки, номера — позже.</div></div>
 </section>
 
 <!-- ПРАВИЛА -->
 <section id="rules" class="section">
   <h2>Правила</h2>
-  <div class="card"><div class="name">Узлы и износ</div><div class="status">Электрооборудование, токоприёмники, колёса и мост, двери, кузов, фары и сигналы.</div></div>
-</section>
-
-<!-- АВТОМАТИЗАЦИЯ -->
-<section id="automation" class="section">
-  <h2>Автоматизация</h2>
-  <div class="card"><div class="status">Автопилот ТО/ремонта (+20% к стоимости). По умолчанию выключен.</div></div>
+  <div class="card"><div class="status"><b>Пока нет</b></div></div>
 </section>
 
 <!-- КАРТА -->
 <section id="map" class="section">
   <h2>Карта</h2>
-  <div id="map"></div>
+  <div class="card" style="cursor:default;">
+    <div class="status">Картооснова находится в доработке</div>
+  </div>
+</section>
+
+<!-- КАРТЕЛЬ (.) -->
+<section id="cartel" class="section">
+  <h2>.</h2>
+  <div class="card" style="cursor:default;">
+    <div class="status">Раздел в разработке. Нажмите любой другой в нижней части меню</div>
+  </div>
 </section>
 
 <!-- БАЗА -->
@@ -264,7 +441,7 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
       <div style="font-weight:700;font-size:16px;">МУП «Вологдаэлектротранс»</div>
       <div style="color:var(--muted);font-size:12px;">13-й уровень · Депо · смена 1</div>
       <div class="profile-stats">
-        <div><b>1</b><small>машин</small></div>
+        <div><b>1</b><small>троллейбусов</small></div>
         <div><b>1 200 ₽</b><small>на счёте</small></div>
         <div><b>1</b><small>уровень</small></div>
       </div>
@@ -288,7 +465,7 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 
     <div class="card" style="cursor:default;">
       <div class="name">🖼 Картинка в рейтинге</div>
-      <div class="status" style="margin-bottom:8px;">Слева от вашего имени в рейтинге вместо машины может стоять своя картинка.</div>
+      <div class="status" style="margin-bottom:8px;">Слева от вашего имени в рейтинге вместо троллейбуса может стоять своя картинка.</div>
       <div style="display:flex;align-items:center;gap:10px;">
         <div style="width:56px;height:56px;border-radius:12px;background:#333;display:flex;align-items:center;justify-content:center;font-size:26px;">🐱</div>
         <button style="background:#2f2f2f;border:1px solid #444;color:var(--text);padding:8px 12px;border-radius:10px;font-size:12px;">Заменить</button>
@@ -305,14 +482,12 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
         <button onclick="setTheme('dark', this)">🌙 Тёмная</button>
         <button onclick="setTheme('black', this)">⚫ Чёрная</button>
       </div>
-      <label style="display:block;margin-top:10px;font-size:12px;"><input type="checkbox" checked> Цвета приложения — как у основного вагона</label>
-      <div class="status" style="margin-top:6px;font-size:11px;">Основной вагон ⭐ выбирается в карточке машины. «Авто» — как на устройстве, «Чёрная» бережёт заряд.</div>
+      <label style="display:block;margin-top:10px;font-size:12px;"><input type="checkbox" checked> Цвета приложения — как у основного троллейбуса</label>
+      <div class="status" style="margin-top:6px;font-size:11px;">Основной троллейбус ⭐ выбирается в карточке машины. «Авто» — как на устройстве, «Чёрная» бережёт заряд.</div>
     </div>
   </div>
 
-  <div id="profile-rating" style="display:none;">
-    <div class="card"><div class="status">Рейтинг — займёмся позже.</div></div>
-  </div>
+  <div id="profile-rating" style="display:none;"><div class="card"><div class="status">Рейтинг — займёмся позже.</div></div></div>
   <div id="profile-events" style="display:none;"><div class="card"><div class="status">События — позже.</div></div></div>
   <div id="profile-notif" style="display:none;"><div class="card"><div class="status">Уведомления — позже.</div></div></div>
   <div id="profile-account" style="display:none;"><div class="card"><div class="status">Аккаунт — позже.</div></div></div>
@@ -325,8 +500,8 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 <div class="modal-overlay" id="vehicleModal">
   <div class="modal">
     <button class="modal-close" onclick="closeVehicleModal()">✕</button>
-    <h3>ВМЗ-5298.01 №001 (б/у СПб)</h3>
-    <div class="status-line">Стоит в канаве, резерв</div>
+    <h3>ВМЗ-5298.01 (2012) №801</h3>
+    <div class="status-line">В депо</div>
     <div class="detail-row">Пробег 0 км · поломок 0<br>Вместимость 1.0 · 100 чел. · 1 кабина</div>
     <div class="modal-actions">
       <button>Внешний вид</button>
@@ -430,11 +605,11 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
     <div class="detail-row">Парк: <b>Депо</b></div>
     <div class="detail-row">Уровень: <b>1</b></div>
     <div class="detail-row">В игре с: <b>сегодня</b></div>
-    <div class="detail-row">Машин / путей: <b>1 / 1</b></div>
+    <div class="detail-row">Троллейбусов / путей: <b>1 / 1</b></div>
     <div class="detail-row">Нарядов отработано: <b>0</b></div>
     <div class="modal-section">
-      <h4>Машины · 1</h4>
-      <div class="upgrade-item"><b>№001 · ВМЗ-5298.01</b><small>Пробег 0 км · Стоит: Депо</small></div>
+      <h4>Троллейбусы · 1</h4>
+      <div class="upgrade-item"><b>№801 · ВМЗ-5298.01</b><small>Пробег 0 км · Стоит: Депо</small></div>
     </div>
     <div class="modal-section">
       <h4>Приписка к паркам</h4>
@@ -447,7 +622,7 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
   <button onclick="nav('map', this)"><span class="ico">🗺️</span>Карта</button>
   <button onclick="nav('fleet', this)"><span class="ico">🛠️</span>Депо</button>
   <button onclick="nav('orders', this)"><span class="ico">📋</span>Наряды</button>
-  <button onclick="nav('cartel', this)"><span class="ico">🤝</span>Картель</button>
+  <button onclick="nav('cartel', this)"><span class="ico">✨</span>.</button>
   <button onclick="nav('base', this)"><span class="ico">📚</span>База</button>
   <button onclick="nav('profile', this)"><span class="ico">👤</span>Профиль</button>
 </nav>
@@ -455,17 +630,15 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 <script>
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready(); if(tg.themeParams?.bg_color?.toLowerCase()==='#ffffff') document.body.classList.add('light');}
-function toggleTheme(){document.body.classList.toggle('light');}
 function cycleTheme(){
-  if(document.body.classList.contains('light')){document.body.classList.remove('light');document.body.classList.add('dark');}
-  else if(document.body.classList.contains('black')){document.body.classList.remove('black');document.body.classList.add('light');}
-  else{document.body.classList.remove('dark');document.body.classList.add('black');}
+  if(document.body.classList.contains('light')){document.body.classList.remove('light');document.body.classList.add('black');}
+  else if(document.body.classList.contains('black')){document.body.classList.remove('black');}
+  else{document.body.classList.add('light');}
 }
 function setTheme(t,btn){
   document.body.classList.remove('light','black');
   if(t==='light') document.body.classList.add('light');
   if(t==='black') document.body.classList.add('black');
-  if(t==='dark') {}
   document.querySelectorAll('.theme-grid button').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
 }
@@ -487,7 +660,13 @@ function showSection(id){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   const t=document.getElementById(id);
   if(t) t.classList.add('active');
-  if(id==='map') initMap();
+
+  const topIds=['fleet','schedule','park','drivers','routes','contracts','factories','shop','area','rules'];
+  const grid=document.getElementById('topGrid');
+  if(grid){
+    if(topIds.includes(id)){ grid.style.display='grid'; }
+    else { grid.style.display='none'; }
+  }
 }
 function setHeaderByVehicle(type){
   const h=document.getElementById('header');
@@ -501,6 +680,7 @@ function openPointsModal(){document.getElementById('pointsModal').classList.add(
 function openPublicModal(){document.getElementById('publicModal').classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function openRating(){alert('Рейтинг — позже');}
+function tryObkat(){alert('Нужен договор с администрацией и троллейбус с функцией автономного хода');}
 function profileTab(id,btn){
   document.querySelectorAll('#profileTabs button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -509,15 +689,20 @@ function profileTab(id,btn){
     if(el) el.style.display=(x===id)?'block':'none';
   });
 }
-let mapInited=false;
-function initMap(){
-  if(mapInited) return;
-  mapInited=true;
-  const map=L.map('map').setView([59.2205,39.8915],12);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO'}).addTo(map);
-  L.marker([59.2205,39.8915]).addTo(map).bindPopup('Депо');
-  L.marker([59.2170,39.8700]).addTo(map).bindPopup('ПАТП №1 (ул. Мудрова)');
-  L.marker([59.2500,39.9000]).addTo(map).bindPopup('Транс-Альфа (ВМЗ)');
+function shopTab(tab){
+  const vmz=document.getElementById('shop-vmz');
+  const srv=document.getElementById('shop-service');
+  const bVmz=document.getElementById('btn-shop-vmz');
+  const bSrv=document.getElementById('btn-shop-service');
+  if(tab==='vmz'){
+    vmz.style.display='block'; srv.style.display='none';
+    bVmz.style.background='var(--accent-red)'; bVmz.style.color='#fff'; bVmz.style.border='none';
+    bSrv.style.background='var(--card)'; bSrv.style.color='var(--text)'; bSrv.style.border='1px solid var(--border)';
+  } else {
+    vmz.style.display='none'; srv.style.display='block';
+    bSrv.style.background='var(--accent-red)'; bSrv.style.color='#fff'; bSrv.style.border='none';
+    bVmz.style.background='var(--card)'; bVmz.style.color='var(--text)'; bVmz.style.border='1px solid var(--border)';
+  }
 }
 </script>
 </body>

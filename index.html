@@ -13,6 +13,7 @@
   --accent-red:#7a1f1f;--accent-blue:#1f4e79;--accent-green:#2e6b34;--gold:#e0b040;
 }
 body.light{--bg:#f3f3f3;--panel:#fff;--card:#fff;--text:#1a1a1a;--muted:#666;--border:#ddd;}
+body.black{--bg:#000;--panel:#0a0a0a;--card:#111;--text:#e0e0e0;--muted:#777;--border:#222;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:72px;font-size:14px;transition:background .2s,color .2s;}
 header{background:var(--accent-blue);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;}
@@ -83,6 +84,21 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 .filters-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
 .filters-grid label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px;}
 .filters-grid select,.filters-grid input{width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;text-align:center;}
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:#333;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden;}
+.profile-stats{display:flex;justify-content:space-around;margin:12px 0;}
+.profile-stats div{text-align:center;}
+.profile-stats b{display:block;font-size:18px;}
+.profile-stats small{color:var(--muted);font-size:11px;}
+.profile-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.profile-buttons button{background:#2f2f2f;border:1px solid #444;color:var(--text);padding:10px;border-radius:10px;font-size:12px;cursor:pointer;text-align:left;}
+.field{margin-bottom:10px;}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+.field input,.field select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:13px;}
+.btn-red{background:var(--accent-red);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:700;}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.theme-grid button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:10px;font-size:12px;cursor:pointer;}
+.theme-grid button.active{background:var(--accent-red);border-color:var(--accent-red);}
 </style>
 </head>
 <body>
@@ -99,11 +115,11 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
     <div class="money">1 200 ₽</div>
     <div>09:00</div>
   </div>
-  <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+  <button class="theme-btn" onclick="cycleTheme()">🌓</button>
 </header>
 
 <div class="grid" id="grid">
-  <div class="pill" data-section="fleet"><span class="emoji">🚎</span>Вагоны</div>
+  <div class="pill" data-section="fleet"><span class="emoji">🚎</span>Машины</div>
   <div class="pill" data-section="orders"><span class="emoji">📋</span>Мои наряды</div>
   <div class="pill" data-section="schedule"><span class="emoji">📅</span>График</div>
   <div class="pill" data-section="park"><span class="emoji">🏠</span>Мой парк</div>
@@ -127,9 +143,9 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
   <div class="card vehicle-row locked"><div class="vehicle-preview">🔋</div><div class="vehicle-info"><div class="name">Сириус / Орион (электробусы)</div><div class="status">Нереалистично</div><span class="badge lock">закрыта</span></div></div>
 </section>
 
-<!-- ВАГОНЫ -->
+<!-- МАШИНЫ -->
 <section id="fleet" class="section">
-  <h2>Вагоны</h2>
+  <h2>Машины</h2>
   <div class="card vehicle-row" onclick="openVehicleModal()">
     <div class="vehicle-preview">🚎</div>
     <div class="vehicle-info">
@@ -179,7 +195,7 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 <!-- РЕЗЕРВ -->
 <section id="reserve" class="section">
   <h2>Резерв</h2>
-  <div class="card"><div class="name">Авторезерв</div><div class="status">Переключатели для вагонов: Нет / Авто / Только резерв</div></div>
+  <div class="card"><div class="name">Авторезерв</div><div class="status">Переключатели для машин: Нет / Авто / Только резерв</div></div>
 </section>
 
 <!-- МАГАЗИН -->
@@ -232,7 +248,76 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 <!-- ПРОФИЛЬ -->
 <section id="profile" class="section">
   <h2>Профиль</h2>
-  <div class="card"><div class="name">Игрок</div><div class="status">Уровень 1 · 1 200 ₽</div></div>
+  <div class="tabs" id="profileTabs">
+    <button class="active" onclick="profileTab('about', this)">👤 Обо мне</button>
+    <button onclick="profileTab('rating', this)">🏆 Рейтинг</button>
+    <button onclick="profileTab('events', this)">🔔 События</button>
+    <button onclick="profileTab('notif', this)">📋 Уведомления</button>
+    <button onclick="profileTab('account', this)">🔑 Аккаунт</button>
+    <button onclick="profileTab('friends', this)">🎁 Друзья</button>
+    <button onclick="profileTab('help', this)">💬 Помощь</button>
+  </div>
+
+  <div id="profile-about">
+    <div class="profile-card">
+      <div class="profile-avatar">🚎</div>
+      <div style="font-weight:700;font-size:16px;">МУП «Вологдаэлектротранс»</div>
+      <div style="color:var(--muted);font-size:12px;">13-й уровень · Депо · смена 1</div>
+      <div class="profile-stats">
+        <div><b>1</b><small>машин</small></div>
+        <div><b>1 200 ₽</b><small>на счёте</small></div>
+        <div><b>1</b><small>уровень</small></div>
+      </div>
+      <div class="profile-buttons">
+        <button onclick="openBalanceModal()">📒 История баланса</button>
+        <button onclick="openLevelModal()">⭐ Уровень и опыт</button>
+        <button onclick="openPointsModal()">🏭 История очков</button>
+        <button onclick="openRating()">🏆 Рейтинг</button>
+        <button onclick="openPublicModal()" style="grid-column:1/-1;">👁 Как меня видят другие</button>
+      </div>
+    </div>
+
+    <div class="card" style="cursor:default;">
+      <div class="name">✏️ Имя</div>
+      <div class="status" style="margin-bottom:8px;">Его видят все: в рейтинге, на карте, в базе и в картеле.</div>
+      <div style="display:flex;gap:8px;">
+        <input style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);" value="МУП «Вологдаэлектротранс»">
+        <button class="btn-red">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="card" style="cursor:default;">
+      <div class="name">🖼 Картинка в рейтинге</div>
+      <div class="status" style="margin-bottom:8px;">Слева от вашего имени в рейтинге вместо машины может стоять своя картинка.</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:56px;height:56px;border-radius:12px;background:#333;display:flex;align-items:center;justify-content:center;font-size:26px;">🐱</div>
+        <button style="background:#2f2f2f;border:1px solid #444;color:var(--text);padding:8px 12px;border-radius:10px;font-size:12px;">Заменить</button>
+      </div>
+      <label style="display:block;margin-top:8px;font-size:12px;"><input type="checkbox" checked> показывать в рейтинге</label>
+    </div>
+
+    <div class="card" style="cursor:default;">
+      <div class="name">🎨 Оформление</div>
+      <div class="status" style="margin-bottom:8px;">Тема</div>
+      <div class="theme-grid">
+        <button onclick="setTheme('auto', this)">🌓 Авто</button>
+        <button onclick="setTheme('light', this)">☀️ Светлая</button>
+        <button onclick="setTheme('dark', this)">🌙 Тёмная</button>
+        <button onclick="setTheme('black', this)">⚫ Чёрная</button>
+      </div>
+      <label style="display:block;margin-top:10px;font-size:12px;"><input type="checkbox" checked> Цвета приложения — как у основного вагона</label>
+      <div class="status" style="margin-top:6px;font-size:11px;">Основной вагон ⭐ выбирается в карточке машины. «Авто» — как на устройстве, «Чёрная» бережёт заряд.</div>
+    </div>
+  </div>
+
+  <div id="profile-rating" style="display:none;">
+    <div class="card"><div class="status">Рейтинг — займёмся позже.</div></div>
+  </div>
+  <div id="profile-events" style="display:none;"><div class="card"><div class="status">События — позже.</div></div></div>
+  <div id="profile-notif" style="display:none;"><div class="card"><div class="status">Уведомления — позже.</div></div></div>
+  <div id="profile-account" style="display:none;"><div class="card"><div class="status">Аккаунт — позже.</div></div></div>
+  <div id="profile-friends" style="display:none;"><div class="card"><div class="status">Друзья — позже.</div></div></div>
+  <div id="profile-help" style="display:none;"><div class="card"><div class="status">Помощь — позже.</div></div></div>
 </section>
 </main>
 
@@ -246,35 +331,121 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
     <div class="modal-actions">
       <button>Внешний вид</button>
       <button>📚 В базе</button>
-      <button class="primary" onclick="setHeaderByVehicle('autonomous')">⭐ Основной (зелёная шапка)</button>
+      <button>🔄 Резерв...</button>
+      <button class="primary" onclick="setHeaderByVehicle('autonomous')">⭐ Основной</button>
+      <button>🚚 Перегнать</button>
       <button>Продать</button>
     </div>
-    <div class="node-item"><div class="node-header"><span>Электрооборудование</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:83%"></i></div><div class="node-val">83</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
-    <div class="node-item"><div class="node-header"><span>Токоприёмники</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:73%"></i></div><div class="node-val">73</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
-    <div class="node-item"><div class="node-header"><span>Колёса и мост</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:85%"></i></div><div class="node-val">85</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
-    <div class="node-item"><div class="node-header"><span>Двери</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:88%"></i></div><div class="node-val">88</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
-    <div class="node-item"><div class="node-header"><span>Кузов</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:75%"></i></div><div class="node-val">75</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
-    <div class="node-item"><div class="node-header"><span>Фары и сигналы</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:95%"></i></div><div class="node-val">95</div></div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт</button></div></div>
+
+    <div class="node-item"><div class="node-header"><span>Электрооборудование</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:83%"></i></div><div class="node-val">83</div></div><div class="node-sub">⚓ при поломке нужен буксир</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 60 ₽</button></div></div>
+    <div class="node-item"><div class="node-header"><span>Токоприёмники</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:73%"></i></div><div class="node-val">73</div></div><div class="node-sub">⚓ при поломке нужен буксир</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 119 ₽</button></div></div>
+    <div class="node-item"><div class="node-header"><span>Колёса и мост</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:85%"></i></div><div class="node-val">85</div></div><div class="node-sub">↩ при поломке уедет в парк сам</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 32 ₽</button></div></div>
+    <div class="node-item"><div class="node-header"><span>Двери</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:88%"></i></div><div class="node-val">88</div></div><div class="node-sub">↩ при поломке уедет в парк сам</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 21 ₽</button></div></div>
+    <div class="node-item"><div class="node-header"><span>Кузов</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:75%"></i></div><div class="node-val">75</div></div><div class="node-sub">⏩ при поломке доработает наряд</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 33 ₽</button></div></div>
+    <div class="node-item"><div class="node-header"><span>Фары и сигналы</span></div><div class="node-bar-row"><div class="node-bar"><i style="width:95%"></i></div><div class="node-val">95</div></div><div class="node-sub">⏩ при поломке доработает наряд</div><div class="node-buttons"><button disabled>Изолента</button><button>Ремонт 4 ₽</button></div></div>
+
     <div class="modal-section">
       <h4>Модернизация</h4>
-      <div class="upgrade-item"><b>Маршрутоуказатель</b><small>Трафарет на скотче / ЭМУ / Бегущая строка / Блок информатора</small></div>
-      <div class="upgrade-item"><b>Система управления</b><small>Чергос / ЭПРО / Арс-Терм / РКСУ</small></div>
+      <div class="upgrade-item"><b>Система управления</b><small>Сейчас: Чергос (асинхронная)</small><div>Асинхронная «ЭПРО» · Асинхронная «Арс-Терм» · Реостатно-контакторная</div></div>
       <div class="upgrade-item"><b>Кузов</b><small>Заменить борта на пластиковые</small></div>
-      <div class="upgrade-item"><b>Учебный</b><small>Стажёрский / Учебный</small></div>
+      <div class="upgrade-item"><b>Маршрутоуказатель</b><small>Сейчас: трафарет на скотче</small><div>ЭМУ (светодиодный, ИР) · Бегущая строка в салон · Блок информатора</div></div>
+      <div class="upgrade-item"><b>Переделать в учебный</b><small>Стажёрский (учебно-пассажирский) / Учебный (больше не выходит на маршрут)</small></div>
     </div>
+
     <div class="modal-section">
       <h4>Работы в депо</h4>
       <div class="work-grid">
-        <div class="work-card"><h5>ТО</h5><p>−20% износа на 7 суток</p></div>
-        <div class="work-card"><h5>Капремонт</h5><p>Все узлы 100</p></div>
+        <div class="work-card"><h5>ТО</h5><p>1 ч · 375 ₽ · на 7 суток −20% износа</p></div>
+        <div class="work-card"><h5>Капремонт</h5><p>16 ч · 2 156 ₽ · все узлы 100</p></div>
       </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>План</h4>
+      <div class="upgrade-item"><b>Наряд 4/1</b><small>выезд 07:25, в парк 22:33</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ИСТОРИЯ БАЛАНСА -->
+<div class="modal-overlay" id="balanceModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('balanceModal')">✕</button>
+    <h3>📒 История баланса</h3>
+    <div class="detail-row">На счету 1 200 ₽</div>
+    <div style="display:flex;justify-content:space-around;margin:10px 0;">
+      <div style="text-align:center;"><b>1 200 ₽</b><div style="font-size:11px;color:var(--muted);">на счету</div></div>
+      <div style="text-align:center;"><b>0 ₽</b><div style="font-size:11px;color:var(--muted);">заморожено</div></div>
+      <div style="text-align:center;"><b style="color:#4caf50;">+0 ₽</b><div style="font-size:11px;color:var(--muted);">доход за сутки</div></div>
+    </div>
+    <select style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);margin:8px 0;">
+      <option>Все операции</option><option>Только поступления</option><option>Только списания</option>
+    </select>
+    <div class="upgrade-item"><b>Наряд 4/1 · маршрут 4</b><small>07:25–22:33 · выручка +0 ₽</small></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: УРОВЕНЬ И ОПЫТ -->
+<div class="modal-overlay" id="levelModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('levelModal')">✕</button>
+    <h3>⭐ Уровень 1</h3>
+    <div class="bar" style="height:8px;"><i style="width:10%"></i></div>
+    <div class="detail-row" style="margin-top:8px;">0 опыта · до уровня 2 нужно 100, осталось 100</div>
+    <div class="modal-section">
+      <h4>Как начисляется опыт</h4>
+      <div class="upgrade-item"><small>1 опыт за каждый км рейсов с пассажирами. Нулевые рейсы опыта не дают.</small></div>
+      <div class="upgrade-item"><small>+10% при действующем ТО (7 суток).</small></div>
+      <div class="upgrade-item"><small>+25% бонус за выполненный наряд.</small></div>
+    </div>
+    <div class="modal-section">
+      <h4>Сколько нужно на уровень</h4>
+      <div class="upgrade-item"><b>1 → 2</b><small>100 опыта</small></div>
+      <div class="upgrade-item"><b>2 → 3</b><small>276 опыта</small></div>
+      <div class="upgrade-item"><b>3 → 4</b><small>522 опыта</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ИСТОРИЯ ОЧКОВ -->
+<div class="modal-overlay" id="pointsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('pointsModal')">✕</button>
+    <h3>🏭 История очков</h3>
+    <div class="upgrade-item"><b>Завод Транс-Альфа</b><small>Очки за км пробега. Позже.</small></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: КАК МЕНЯ ВИДЯТ ДРУГИЕ -->
+<div class="modal-overlay" id="publicModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('publicModal')">✕</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px;">🚎</div>
+      <div>
+        <div style="font-weight:700;">МУП «Вологдаэлектротранс» (вы)</div>
+        <div style="color:var(--muted);font-size:12px;">Вологда · @username</div>
+      </div>
+    </div>
+    <div class="detail-row">Парк: <b>Депо</b></div>
+    <div class="detail-row">Уровень: <b>1</b></div>
+    <div class="detail-row">В игре с: <b>сегодня</b></div>
+    <div class="detail-row">Машин / путей: <b>1 / 1</b></div>
+    <div class="detail-row">Нарядов отработано: <b>0</b></div>
+    <div class="modal-section">
+      <h4>Машины · 1</h4>
+      <div class="upgrade-item"><b>№001 · ВМЗ-5298.01</b><small>Пробег 0 км · Стоит: Депо</small></div>
+    </div>
+    <div class="modal-section">
+      <h4>Приписка к паркам</h4>
+      <div class="upgrade-item"><b>Депо</b><small>сегодня — н.в.</small></div>
     </div>
   </div>
 </div>
 
 <nav class="bottom">
   <button onclick="nav('map', this)"><span class="ico">🗺️</span>Карта</button>
-  <button onclick="nav('fleet', this)"><span class="ico">🛠️</span>Парк</button>
+  <button onclick="nav('fleet', this)"><span class="ico">🛠️</span>Депо</button>
   <button onclick="nav('orders', this)"><span class="ico">📋</span>Наряды</button>
   <button onclick="nav('cartel', this)"><span class="ico">🤝</span>Картель</button>
   <button onclick="nav('base', this)"><span class="ico">📚</span>База</button>
@@ -285,6 +456,19 @@ nav.bottom button.active{color:var(--text);font-weight:700;}
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready(); if(tg.themeParams?.bg_color?.toLowerCase()==='#ffffff') document.body.classList.add('light');}
 function toggleTheme(){document.body.classList.toggle('light');}
+function cycleTheme(){
+  if(document.body.classList.contains('light')){document.body.classList.remove('light');document.body.classList.add('dark');}
+  else if(document.body.classList.contains('black')){document.body.classList.remove('black');document.body.classList.add('light');}
+  else{document.body.classList.remove('dark');document.body.classList.add('black');}
+}
+function setTheme(t,btn){
+  document.body.classList.remove('light','black');
+  if(t==='light') document.body.classList.add('light');
+  if(t==='black') document.body.classList.add('black');
+  if(t==='dark') {}
+  document.querySelectorAll('.theme-grid button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
 document.querySelectorAll('.pill').forEach(p=>{
   p.addEventListener('click',()=>{
     showSection(p.dataset.section);
@@ -311,7 +495,20 @@ function setHeaderByVehicle(type){
 }
 function openVehicleModal(){document.getElementById('vehicleModal').classList.add('open');}
 function closeVehicleModal(){document.getElementById('vehicleModal').classList.remove('open');}
-
+function openBalanceModal(){document.getElementById('balanceModal').classList.add('open');}
+function openLevelModal(){document.getElementById('levelModal').classList.add('open');}
+function openPointsModal(){document.getElementById('pointsModal').classList.add('open');}
+function openPublicModal(){document.getElementById('publicModal').classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openRating(){alert('Рейтинг — позже');}
+function profileTab(id,btn){
+  document.querySelectorAll('#profileTabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['about','rating','events','notif','account','friends','help'].forEach(x=>{
+    const el=document.getElementById('profile-'+x);
+    if(el) el.style.display=(x===id)?'block':'none';
+  });
+}
 let mapInited=false;
 function initMap(){
   if(mapInited) return;
